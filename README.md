@@ -1,0 +1,1 @@
+Just an MCP server for local use of having adversarial review.
