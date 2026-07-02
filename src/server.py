@@ -4,8 +4,7 @@ from mcp.server.fastmcp import FastMCP
 from model_runner import run_model_prompt
 from plan_store import save_plan_to_repo
 from repo_utils import get_diff, validate_repo_path
-from reviewer import build_review_prompt, run_reviewer
-from workflow_prompts import build_delegate_plan_prompt
+from workflow_prompts import build_delegate_plan_prompt, build_review_prompt
 
 
 mcp = FastMCP("workflow-mcp")
@@ -33,7 +32,13 @@ def review_changes(
         return f"No changes found for scope '{scope}'."
 
     prompt = build_review_prompt(diff, scope=scope)
-    return run_reviewer(prompt, reviewer, model, repo_path, include_stderr=include_stderr)
+    return run_model_prompt(
+        agent=reviewer,
+        prompt=prompt,
+        model=model,
+        repo_path=repo_path,
+        include_stderr=include_stderr,
+    )
 
 
 @mcp.tool()

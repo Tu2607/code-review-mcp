@@ -46,7 +46,3 @@ def get_diff(
         raise ValueError(f"Unknown diff scope: {scope}")
 
     return run_command(command, timeout_sec=30, cwd=repo_path)
-
-
-def get_staged_diff(repo_path: str) -> str:
-    return get_diff(repo_path, scope="staged")

@@ -1,3 +1,42 @@
+def build_review_prompt(diff: str, scope: str = "staged") -> str:
+    return f"""
+You are reviewing a {scope} git diff. Gather this repository's context through the AGENTS.md before reviewing.
+
+Review only the diff. Prioritize real issues over style opinions.
+
+Focus on:
+- correctness bugs
+- concurrency bugs
+- error handling
+- security issues
+- code smells
+- missing or weak tests
+- over-engineering
+
+Return concise markdown with this exact structure, include recommendations for each issue:
+
+## Critical
+- ...
+
+## Major
+- ...
+
+## Minor
+- ...
+
+## Tests to Add
+- ...
+
+If there are no issues in a section, write "- None found."
+
+Here is the diff:
+
+```diff
+{diff}
+```
+""".strip()
+
+
 def build_delegate_plan_prompt(
     planner: str,
     goal: str,

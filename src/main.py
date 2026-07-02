@@ -1,7 +1,8 @@
 import argparse
 
+from model_runner import run_model_prompt
 from repo_utils import get_diff, validate_repo_path
-from reviewer import build_review_prompt, run_reviewer
+from workflow_prompts import build_review_prompt
 
 
 def arg_parse() -> argparse.Namespace:
@@ -33,11 +34,11 @@ def main() -> None:
         print(prompt)
         return
 
-    result = run_reviewer(
-        prompt,
-        args.reviewer,
-        args.model,
-        repo_path,
+    result = run_model_prompt(
+        agent=args.reviewer,
+        prompt=prompt,
+        model=args.model,
+        repo_path=repo_path,
         include_stderr=args.include_stderr,
     )
     print(result)
