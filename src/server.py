@@ -9,9 +9,27 @@ from workflow_prompts import build_delegate_plan_prompt, build_review_prompt
 
 mcp = FastMCP("workflow-mcp")
 
-Reviewer = Literal["claude", "codex"]
-Planner = Literal["claude", "codex"]
+Agent = Literal["claude", "codex"]
+Reviewer = Agent
+Planner = Agent
 DiffScope = Literal["staged", "unstaged", "uncommitted", "branch"]
+
+
+def _run_agent_prompt(
+    agent: Agent,
+    prompt: str,
+    repo_path: str,
+    model: str | None,
+    include_stderr: bool,
+) -> str:
+    return run_model_prompt(
+        agent=agent,
+        prompt=prompt,
+        model=model,
+        repo_path=repo_path,
+        include_stderr=include_stderr,
+    )
+
 
 @mcp.tool()
 def review_changes(
@@ -32,13 +50,7 @@ def review_changes(
         return f"No changes found for scope '{scope}'."
 
     prompt = build_review_prompt(diff, scope=scope)
-    return run_model_prompt(
-        agent=reviewer,
-        prompt=prompt,
-        model=model,
-        repo_path=repo_path,
-        include_stderr=include_stderr,
-    )
+    return _run_agent_prompt(reviewer, prompt, repo_path, model, include_stderr)
 
 
 @mcp.tool()
@@ -63,13 +75,7 @@ def delegate_plan(
         context=context,
     )
 
-    plan = run_model_prompt(
-        agent=planner,
-        prompt=prompt,
-        model=model,
-        repo_path=repo_path,
-        include_stderr=include_stderr,
-    )
+    plan = _run_agent_prompt(planner, prompt, repo_path, model, include_stderr)
 
     if not save_plan:
         return plan
