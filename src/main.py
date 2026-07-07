@@ -11,6 +11,7 @@ def arg_parse() -> argparse.Namespace:
     parser.add_argument("--reviewer", choices=["claude", "codex"], default="claude", help="Choose the AI reviewer to use. Default to Claude.")
     parser.add_argument("--scope", choices=["staged", "unstaged", "uncommitted", "branch"], default="staged", help="Choose the diff scope to review.")
     parser.add_argument("--base-branch", default="main", help="Base branch to use when --scope=branch.")
+    parser.add_argument("--context", default="", help="Additional host-provided context for the reviewer.")
     parser.add_argument("--model", type=str, default=None, help="Specify the model to use for the AI reviewer.")
     parser.add_argument("--print-prompt", action="store_true", help="Print the review prompt instead of sending it to the AI reviewer.")
     parser.add_argument("--include-stderr", action="store_true", help="Include stderr output from the AI reviewer command.")
@@ -26,7 +27,7 @@ def main() -> None:
         print(f"No changes found for scope '{args.scope}'.")
         return
 
-    prompt = build_review_prompt(diff, scope=args.scope)
+    prompt = build_review_prompt(diff, scope=args.scope, context=args.context)
 
     print(f"Selected reviewer: {args.reviewer}")
 

@@ -37,6 +37,7 @@ def review_changes(
     reviewer: Reviewer = "claude",
     scope: DiffScope = "staged",
     base_branch: str = "main",
+    context: str = "",
     model: str | None = None,
     include_stderr: bool = False,
 ) -> str:
@@ -49,7 +50,7 @@ def review_changes(
     if not diff.strip():
         return f"No changes found for scope '{scope}'."
 
-    prompt = build_review_prompt(diff, scope=scope)
+    prompt = build_review_prompt(diff, scope=scope, context=context)
     return _run_agent_prompt(reviewer, prompt, repo_path, model, include_stderr)
 
 

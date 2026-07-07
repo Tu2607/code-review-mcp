@@ -95,6 +95,7 @@ Inputs:
 - `reviewer`: `claude` or `codex`
 - `scope`: `staged`, `unstaged`, `uncommitted`, or `branch`
 - `base_branch`
+- `context`
 - `model`
 - `include_stderr`
 
@@ -112,7 +113,7 @@ Behavior:
 1. Validate and normalize the target repository path.
 2. Collect the requested git diff.
 3. Return a clear no-changes message when the diff is empty.
-4. Build a review prompt using `build_review_prompt`.
+4. Build a review prompt using `build_review_prompt`, including host-provided context when supplied.
 5. Invoke the delegated reviewer through `run_model_prompt`.
 6. Return the review findings.
 

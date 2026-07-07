@@ -1,4 +1,16 @@
-def build_review_prompt(diff: str, scope: str = "staged") -> str:
+def build_review_prompt(
+    diff: str,
+    scope: str = "staged",
+    context: str = "",
+) -> str:
+    context_section = ""
+    stripped_context = context.strip()
+    if stripped_context:
+        context_section = f"""Host-provided context:
+{stripped_context}
+
+"""
+
     return f"""
 You are reviewing a {scope} git diff. Gather this repository's context through the AGENTS.md before reviewing.
 
@@ -28,6 +40,9 @@ Return concise markdown with this exact structure, include recommendations for e
 - ...
 
 If there are no issues in a section, write "- None found."
+
+Here is the passed through context:
+{context_section}
 
 Here is the diff:
 
