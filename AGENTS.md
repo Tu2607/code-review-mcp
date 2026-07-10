@@ -14,16 +14,19 @@ workflow-mcp
 
 ## Current Shape
 
+Get user permission before starting any edits.
+
 The server entrypoint is `src/server.py` and uses `FastMCP`.
 
 The current tool surface is:
 
 ```text
 delegate_plan
+revise_plan
 review_changes
 ```
 
-Both tools:
+All tools:
 
 - validate `repo_path`
 - resolve it to the git repository root
@@ -50,9 +53,10 @@ Planning is exposed through:
 
 ```text
 delegate_plan
+revise_plan
 ```
 
-Purpose:
+`delegate_plan` purpose:
 
 Delegate planning for a host-provided goal to either Claude or Codex without implementing code.
 
@@ -61,21 +65,69 @@ Inputs:
 - `repo_path`
 - `planner`: `claude` or `codex`
 - `goal`
+- `plan_path`
 - `context`
 - `model`
 - `include_stderr`
-- `save_plan`
-- `plan_name`
 
 Behavior:
 
 1. Validate and normalize the target repository path.
-2. Build a planning prompt using `build_delegate_plan_prompt`.
-3. Ask the delegated planner to use its work/planning mode.
-4. Return the generated plan.
-5. If `save_plan=True`, save the plan under `plans/` in the target repository.
+2. Validate that `plan_path` resolves inside the target repository.
+3. Build a planning prompt using `build_delegate_plan_prompt`.
+4. Ask the delegated planner to use its work/planning mode.
+5. Write the generated plan to `plan_path`.
+6. Return the saved path and generated plan.
 
-Planning must not edit code, run implementation, approve work, or chain into another phase automatically.
+`plan_path` is required. If the host LLM does not know where to put the draft plan, it must ask the user before calling `delegate_plan`.
+
+Plan revision is exposed through:
+
+```text
+revise_plan
+```
+
+Purpose:
+
+Revise an existing plan through Claude or Codex without implementing code.
+
+Inputs:
+
+- `repo_path`
+- `planner`: `claude` or `codex`
+- `revision_request`
+- `plan_path`
+- `context`
+- `model`
+- `include_stderr`
+
+`plan_path` is required and must resolve inside the target repository.
+
+Behavior:
+
+1. Validate and normalize the target repository path.
+2. Validate that `plan_path` resolves inside the target repository and points to an existing draft plan file.
+3. Build a revision prompt using `build_revise_plan_prompt`, passing the repository-relative `plan_path` and host-provided revision request.
+4. Ask the delegated planner to read the draft plan file and return exact old/new replacement blocks.
+5. Apply each old/new replacement centrally in the MCP server only when the old block matches exactly once.
+6. Write the revised plan back to the same `plan_path`.
+7. Return the planner's change blocks and the updated plan text.
+
+Revision prompts must ask for old/new replacement blocks in this shape:
+
+```text
+Old:
+<<<OLD
+exact existing section text
+OLD>>>
+
+New:
+<<<NEW
+replacement section text
+NEW>>>
+```
+
+Planning must not edit code, run implementation, approve work, or chain into another phase automatically. Planning tools may write or update the explicit draft plan file at `plan_path`.
 
 ### Review
 
@@ -176,4 +228,3 @@ Prefer keeping git/repository operations in `src/repo_utils.py`.
 - automatic review-fix loops
 - GitHub automation
 - deployment or hosted execution
-
