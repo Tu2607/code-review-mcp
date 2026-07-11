@@ -89,7 +89,7 @@ Goal:
 Host-provided context:
 {context}
 
-Return the plan/spec and open questions only. Do not implement code.
+Return the plan/spec and open questions only. Do not implement code. Keep the plan to 250 lines or less.
 """.strip()
 
 
@@ -103,7 +103,7 @@ Goal:
 Host-provided context:
 {context}
 
-Return the plan/spec and open questions only. Do not implement code.
+Return the plan/spec and open questions only. Do not implement code. Keep the plan to 250 lines or less.
 """.strip()
 
 
@@ -117,7 +117,7 @@ def build_codex_revise_plan_prompt(
     return f"""
 Use $work phase=planning.
 
-You are revising an existing draft plan/spec. Gather this repository's context through the AGENTS.md before revising.
+You are revising an existing draft plan/spec. Gather this repository's context through the AGENTS.md and the provided context from the host before revising.
 
 Read the draft plan from this repository-relative path:
 {plan_path}
@@ -125,27 +125,10 @@ Read the draft plan from this repository-relative path:
 Revision request:
 {revision_request}
 
+Context:
 {context_section}
-Return exact old/new replacement blocks for the sections that must change. The old block must match the draft plan text exactly once. Do not edit files. Do not implement code.
 
-Use this exact structure:
-
-## Changed Sections
-
-### Change 1
-
-Old:
-<<<OLD
-exact existing section text
-OLD>>>
-
-New:
-<<<NEW
-replacement section text
-NEW>>>
-
-## Notes
-- ...
+Return the revised plan/spec only. Do not implement code. Keep the plan to 250 lines or less.
 """.strip()
 
 
@@ -168,26 +151,7 @@ Revision request:
 {revision_request}
 
 {context_section}
-Return exact old/new replacement blocks for the sections that must change. The old block must match the draft plan text exactly once. Do not edit files. Do not implement code.
-
-Use this exact structure:
-
-## Changed Sections
-
-### Change 1
-
-Old:
-<<<OLD
-exact existing section text
-OLD>>>
-
-New:
-<<<NEW
-replacement section text
-NEW>>>
-
-## Notes
-- ...
+Return the revised plan/spec only. Do not implement code. Keep the plan to 250 lines or less.
 """.strip()
 
 

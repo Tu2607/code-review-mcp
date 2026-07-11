@@ -1,6 +1,9 @@
 from command_runner import run_command_with_stdin
 
 
+MODEL_COMMAND_TIMEOUT_SEC = 600
+
+
 def run_claude_prompt(
     prompt: str,
     model: str | None = None,
@@ -15,7 +18,7 @@ def run_claude_prompt(
     return run_command_with_stdin(
         command,
         prompt,
-        timeout_sec=300,
+        timeout_sec=MODEL_COMMAND_TIMEOUT_SEC,
         cwd=repo_path,
         include_stderr=include_stderr,
     )
@@ -37,7 +40,7 @@ def run_codex_prompt(
     return run_command_with_stdin(
         command,
         prompt,
-        timeout_sec=300,
+        timeout_sec=MODEL_COMMAND_TIMEOUT_SEC,
         cwd=repo_path,
         include_stderr=include_stderr,
     )
