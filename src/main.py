@@ -1,6 +1,6 @@
 import argparse
 
-from model_runner import run_model_prompt
+from model_runner import run_review_prompt
 from repo_utils import get_diff, validate_repo_path
 from workflow_prompts import build_review_prompt
 
@@ -35,7 +35,7 @@ def main() -> None:
         print(prompt)
         return
 
-    result = run_model_prompt(
+    result = run_review_prompt(
         agent=args.reviewer,
         prompt=prompt,
         model=args.model,

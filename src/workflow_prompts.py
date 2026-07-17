@@ -12,9 +12,11 @@ Host-provided context:
 """
 
     return f"""
-You are reviewing a {scope} git diff. Gather this repository's context through the AGENTS.md before reviewing.
+You are reviewing a {scope} git diff. Read AGENTS.md for repository guidance before reviewing.
 
-Review only the diff. Prioritize real issues over style opinions.
+Review only behavior introduced or changed by the diff. Prioritize real issues over style opinions.
+
+Use repository tools only to answer a concrete question raised by the diff. Limit context gathering to changed files, directly referenced definitions, direct callers, and relevant tests. Do not perform a broad repository audit, delegate to subagents, or run tests or build commands. Stop gathering context once you can support or dismiss a suspected issue.
 
 Focus on:
 - correctness bugs
@@ -25,7 +27,7 @@ Focus on:
 - missing or weak tests
 - over-engineering
 
-Return concise markdown with this exact structure, include recommendations for each issue:
+Return concise markdown with this exact structure. Include a recommendation for each issue and do not report findings unrelated to the diff:
 
 ## Critical
 - ...
@@ -128,7 +130,7 @@ Revision request:
 Context:
 {context_section}
 
-Return the revised plan/spec only. Do not implement code. Keep the plan to 250 lines or less.
+Return the complete revised plan/spec only. Do not implement code. Do not edit files. Keep the plan to 250 lines or less.
 """.strip()
 
 
@@ -151,7 +153,7 @@ Revision request:
 {revision_request}
 
 {context_section}
-Return the revised plan/spec only. Do not implement code. Keep the plan to 250 lines or less.
+Return the complete revised plan/spec only. Do not implement code. Do not edit files. Keep the plan to 250 lines or less.
 """.strip()
 
 

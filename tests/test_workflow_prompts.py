@@ -25,6 +25,19 @@ class BuildReviewPromptTests(unittest.TestCase):
         self.assertIn("Host-provided context:\nFocus on API compatibility.", prompt)
         self.assertIn("Focus on API compatibility.\n\nHere is the diff:", prompt)
 
+    def test_limits_repository_context_gathering(self) -> None:
+        prompt = build_review_prompt("diff --git a/file b/file")
+
+        self.assertIn(
+            "Use repository tools only to answer a concrete question raised by the diff.",
+            prompt,
+        )
+        self.assertIn("direct callers, and relevant tests", prompt)
+        self.assertIn("Do not perform a broad repository audit", prompt)
+        self.assertIn("delegate to subagents", prompt)
+        self.assertIn("run tests or build commands", prompt)
+        self.assertIn("do not report findings unrelated to the diff", prompt)
+
 
 class BuildRevisePlanPromptTests(unittest.TestCase):
     def test_codex_prompt_requests_planning_revision(self) -> None:
@@ -40,10 +53,12 @@ class BuildRevisePlanPromptTests(unittest.TestCase):
         self.assertIn("plans/draft.md", prompt)
         self.assertIn("Revision request:\nAdd tests", prompt)
         self.assertIn("Host-provided context:\nUse unittest.", prompt)
-        self.assertIn("Old:\n<<<OLD\nexact existing section text\nOLD>>>", prompt)
-        self.assertIn("New:\n<<<NEW\nreplacement section text\nNEW>>>", prompt)
+        self.assertIn("Return the complete revised plan/spec only.", prompt)
         self.assertIn("Do not implement code.", prompt)
         self.assertIn("Do not edit files.", prompt)
+        self.assertIn("Keep the plan to 250 lines or less.", prompt)
+        self.assertNotIn("<<<OLD", prompt)
+        self.assertNotIn("<<<NEW", prompt)
 
     def test_claude_prompt_requests_planning_revision(self) -> None:
         prompt = build_revise_plan_prompt(
@@ -55,7 +70,12 @@ class BuildRevisePlanPromptTests(unittest.TestCase):
         self.assertIn("Use the work skill phase=plan", prompt)
         self.assertIn("plans/draft.md", prompt)
         self.assertIn("Revision request:\nTighten scope", prompt)
+        self.assertIn("Return the complete revised plan/spec only.", prompt)
         self.assertIn("Do not implement code.", prompt)
+        self.assertIn("Do not edit files.", prompt)
+        self.assertIn("Keep the plan to 250 lines or less.", prompt)
+        self.assertNotIn("<<<OLD", prompt)
+        self.assertNotIn("<<<NEW", prompt)
         self.assertNotIn("Host-provided context:", prompt)
 
     def test_unknown_planner_raises(self) -> None:

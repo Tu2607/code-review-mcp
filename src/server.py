@@ -2,9 +2,8 @@ from pathlib import Path
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
-from model_runner import run_model_prompt
+from model_runner import run_model_prompt, run_review_prompt
 from plan_store import (
-    apply_plan_revision,
     require_value,
     resolve_plan_path,
     write_plan_to_repo,
@@ -33,6 +32,22 @@ def _run_agent_prompt(
     include_stderr: bool,
 ) -> str:
     return run_model_prompt(
+        agent=agent,
+        prompt=prompt,
+        model=model,
+        repo_path=repo_path,
+        include_stderr=include_stderr,
+    )
+
+
+def _run_review_agent_prompt(
+    agent: Agent,
+    prompt: str,
+    repo_path: str,
+    model: str | None,
+    include_stderr: bool,
+) -> str:
+    return run_review_prompt(
         agent=agent,
         prompt=prompt,
         model=model,
@@ -70,7 +85,13 @@ def review_changes(
         return f"No changes found for scope '{scope}'."
 
     prompt = build_review_prompt(diff, scope=scope, context=context)
-    return _run_agent_prompt(reviewer, prompt, repo_path, model, include_stderr)
+    return _run_review_agent_prompt(
+        reviewer,
+        prompt,
+        repo_path,
+        model,
+        include_stderr,
+    )
 
 
 @mcp.tool()
@@ -138,24 +159,21 @@ def revise_plan(
         context=context,
     )
 
-    revision_text = _run_agent_prompt(
+    revised_plan = _run_agent_prompt(
         planner,
         prompt,
         repo_path,
         model,
         include_stderr,
     )
-    revised_plan, changes = apply_plan_revision(
+    saved_path = write_plan_to_repo(
         repo_path=repo_path,
         plan_path=relative_plan_path,
-        revision_text=revision_text,
+        plan_text=revised_plan,
     )
 
     return (
-        f"Updated plan at: `{relative_plan_path}`\n"
-        f"Applied changes: {len(changes)}\n\n"
-        f"{revision_text}\n\n"
-        "## Updated Plan\n\n"
+        f"Updated plan at: `{saved_path}`\n\n"
         f"{revised_plan}"
     )
 

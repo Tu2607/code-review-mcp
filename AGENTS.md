@@ -108,24 +108,9 @@ Behavior:
 1. Validate and normalize the target repository path.
 2. Validate that `plan_path` resolves inside the target repository and points to an existing draft plan file.
 3. Build a revision prompt using `build_revise_plan_prompt`, passing the repository-relative `plan_path` and host-provided revision request.
-4. Ask the delegated planner to read the draft plan file and return exact old/new replacement blocks.
-5. Apply each old/new replacement centrally in the MCP server only when the old block matches exactly once.
-6. Write the revised plan back to the same `plan_path`.
-7. Return the planner's change blocks and the updated plan text.
-
-Revision prompts must ask for old/new replacement blocks in this shape:
-
-```text
-Old:
-<<<OLD
-exact existing section text
-OLD>>>
-
-New:
-<<<NEW
-replacement section text
-NEW>>>
-```
+4. Ask the delegated planner to read the draft plan file and return the complete revised plan, limited to 250 lines.
+5. Validate the returned plan is non-empty and no more than 250 lines, then atomically write it back to the same validated `plan_path`.
+6. Return the updated plan text.
 
 Planning must not edit code, run implementation, approve work, or chain into another phase automatically. Planning tools may write or update the explicit draft plan file at `plan_path`.
 
@@ -173,7 +158,7 @@ Review must stay focused on the provided diff. It should not implement fixes or 
 
 ## Execution Model
 
-Claude is invoked as:
+Claude is invoked for planning as:
 
 ```text
 claude -p
@@ -184,6 +169,14 @@ With a model:
 ```text
 claude --model <model> -p
 ```
+
+Claude reviews use a bounded, repository-aware command:
+
+```text
+claude --effort medium --safe-mode --tools Read,Grep,Glob --permission-mode dontAsk --no-session-persistence -p
+```
+
+When a review model is supplied, `--model <model>` is added before the review options. The restricted review toolset allows targeted repository context gathering without shell access, edits, subagents, or broad plugin/MCP loading.
 
 Codex is invoked as:
 
@@ -196,6 +189,14 @@ With a model:
 ```text
 codex exec --config model=<model> -
 ```
+
+Codex reviews use a bounded, repository-aware command:
+
+```text
+codex exec --config model_reasoning_effort=medium --sandbox read-only --ephemeral -
+```
+
+When a review model is supplied, `--config model=<model>` is added before the review options. Codex does not provide a per-tool allowlist here, so the read-only sandbox is paired with prompt-level limits on repository exploration, subagents, and test or build execution.
 
 Prompts are passed through stdin. Stdout is returned to the MCP caller. Stderr is included only when `include_stderr=True`, except command failures include stderr in the raised error.
 
