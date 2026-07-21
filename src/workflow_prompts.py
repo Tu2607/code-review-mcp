@@ -22,7 +22,7 @@ Focus on:
 - correctness bugs
 - concurrency bugs
 - error handling
-- security issues
+- security and safety issues <- THIS IS VERY IMPORTANT
 - code smells
 - missing or weak tests
 - over-engineering
