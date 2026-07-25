@@ -29,7 +29,7 @@ class BuildReviewPromptTests(unittest.TestCase):
         prompt = build_review_prompt("diff --git a/file b/file")
 
         self.assertIn(
-            "Use repository tools only to answer a concrete question raised by the diff.",
+            "Use repository tools only to answer a concrete question raised by the diff",
             prompt,
         )
         self.assertIn("direct callers, and relevant tests", prompt)
@@ -37,6 +37,54 @@ class BuildReviewPromptTests(unittest.TestCase):
         self.assertIn("delegate to subagents", prompt)
         self.assertIn("run tests or build commands", prompt)
         self.assertIn("do not report findings unrelated to the diff", prompt)
+
+    def test_states_scope_and_repository_guidance(self) -> None:
+        prompt = build_review_prompt("diff --git a/file b/file", scope="branch")
+
+        self.assertIn("You are reviewing a branch git diff.", prompt)
+        self.assertIn("Read AGENTS.md", prompt)
+        self.assertIn("Review only behavior introduced or changed by the diff", prompt)
+
+    def test_requires_all_review_sections_in_order(self) -> None:
+        prompt = build_review_prompt("diff --git a/file b/file")
+
+        sections = ["## Critical", "## Major", "## Minor", "## Tests to Add"]
+        positions = []
+        for section in sections:
+            self.assertIn(section, prompt)
+            positions.append(prompt.index(section))
+
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('write "- None found." for an empty section', prompt)
+
+    def test_retains_review_focus_areas(self) -> None:
+        prompt = build_review_prompt("diff --git a/file b/file")
+
+        for focus in (
+            "correctness bugs",
+            "concurrency bugs",
+            "error handling",
+            "security and safety issues",
+            "code smells",
+            "missing or weak tests",
+            "over-engineering",
+        ):
+            self.assertIn(focus, prompt)
+
+    def test_embeds_diff_in_fenced_block(self) -> None:
+        prompt = build_review_prompt("diff --git a/file b/file")
+
+        self.assertIn("Here is the diff:\n\n```diff\ndiff --git a/file b/file\n```", prompt)
+
+    def test_instructions_stay_concise(self) -> None:
+        diff = "diff --git a/file b/file"
+        prompt = build_review_prompt(diff)
+        instructions = prompt.replace(diff, "")
+
+        # Guards against the prompt regrowing into a long, bullet-heavy brief.
+        content_lines = [line for line in instructions.splitlines() if line.strip()]
+        self.assertLessEqual(len(content_lines), 18)
+        self.assertLessEqual(len(instructions), 1200)
 
 
 class BuildRevisePlanPromptTests(unittest.TestCase):

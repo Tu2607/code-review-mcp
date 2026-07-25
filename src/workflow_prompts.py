@@ -14,20 +14,11 @@ Host-provided context:
     return f"""
 You are reviewing a {scope} git diff. Read AGENTS.md for repository guidance before reviewing.
 
-Review only behavior introduced or changed by the diff. Prioritize real issues over style opinions.
+Review only behavior introduced or changed by the diff, and prioritize real issues over style opinions. Focus on correctness bugs, concurrency bugs, error handling, security and safety issues (most important), code smells, missing or weak tests, and over-engineering.
 
-Use repository tools only to answer a concrete question raised by the diff. Limit context gathering to changed files, directly referenced definitions, direct callers, and relevant tests. Do not perform a broad repository audit, delegate to subagents, or run tests or build commands. Stop gathering context once you can support or dismiss a suspected issue.
+Use repository tools only to answer a concrete question raised by the diff, limited to changed files, directly referenced definitions, direct callers, and relevant tests. Do not perform a broad repository audit, delegate to subagents, or run tests or build commands.
 
-Focus on:
-- correctness bugs
-- concurrency bugs
-- error handling
-- security and safety issues <- THIS IS VERY IMPORTANT
-- code smells
-- missing or weak tests
-- over-engineering
-
-Return concise markdown with this exact structure. Include a recommendation for each issue and do not report findings unrelated to the diff:
+Return concise markdown with this exact structure. Include a recommendation for each issue, do not report findings unrelated to the diff, and write "- None found." for an empty section:
 
 ## Critical
 - ...
@@ -40,8 +31,6 @@ Return concise markdown with this exact structure. Include a recommendation for 
 
 ## Tests to Add
 - ...
-
-If there are no issues in a section, write "- None found."
 
 {context_section}
 Here is the diff:
